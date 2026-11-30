@@ -25,19 +25,17 @@ Options
 Examples
 --------
 
-Compress file with lz4:
-
-::
+Compress file with lz4::
 
     tll-convert -C lz4 input.dat output.dat
 
-Change field in the message:
-
-::
+Change field in the message::
 
     tll-convert -L convert.lua input.dat output.dat
 
-Script file::
+Script file:
+
+.. code-block:: lua
 
     function tll_on_data(seq, name, data)
         if name ~= "Heartbeat" and data.header.user == "User" then
@@ -48,13 +46,13 @@ Script file::
         tll_output_post(seq, name, data)
     end
 
-Translate messages to new scheme with new fields:
-
-::
+Translate messages to new scheme with new fields::
 
     tll-convert -L convert.lua --scheme new.yaml input.dat output.dat
 
-Script file::
+Script file:
+
+.. code-block:: lua
 
     function tll_on_data(seq, name, data)
         tll_output_post(seq, name, data)

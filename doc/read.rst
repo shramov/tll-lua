@@ -49,20 +49,16 @@ Additional channels
 ~~~~~~~~~~~~~~~~~~~
 
 Read udp data from PCAP dump and treat first 4 bytes as a seq number of the message and print each
-100 message:
-
-::
+100 message::
 
     tll-read -m tll-pcap --master pcap://file.pcap --filter 'seq % 100 == 0' \
         'frame+pcap+udp://239.0.0.1:4444;frame.type=udp;frame=seq32'
 
-Same can be done using config:
-
-::
+Same can be done using config::
 
     tll-read -c pcap.yaml --filter 'seq % 100 == 0'
 
-::
+.. code-block:: yaml
 
   modules:
   - tll-pcap
@@ -81,7 +77,9 @@ Alternatively same can be achieved using ``--message`` flag::
 
     tll-read --message Heartbeat --filter 'data.header.user == "User"' ...
 
-Count all such messages without printing them (script file that should be used with ``-F`` flag)::
+Count all such messages without printing them (script file that should be used with ``-F`` flag):
+
+.. code-block:: lua
 
     count = nil
     function tll_on_open(cfg)

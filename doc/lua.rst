@@ -10,7 +10,7 @@ Synopsis
 
 ``lua+CHILD://;lua.code=file://FILE.lua``
 
-::
+.. code-block:: yaml
 
   init:
     tll.proto: lua+CHILD
@@ -53,11 +53,11 @@ If scheme is not present only binary body can be specified in the script.
 ``message-mode={auto|reflection|object|binary}``, default ``auto`` - how to wrap message that is
 passed to message callbacks (``tll_on_post`` or ``tll_callback``):
 
-  - ``auto`` - if scheme is available for this message type - pass reflection object (and fail
-    if it is not found in the scheme), otherwise pass binary string.
-  - ``reflection`` - pass reflection object, fail if there is no scheme or message is not found.
-  - ``binary`` - always pass binary string as message body. Fastest method.
-  - ``object`` - wrap ``tll_msg_t`` structure in Lua object, described in `Message API`_ section.
+- ``auto`` - if scheme is available for this message type - pass reflection object (and fail
+  if it is not found in the scheme), otherwise pass binary string.
+- ``reflection`` - pass reflection object, fail if there is no scheme or message is not found.
+- ``binary`` - always pass binary string as message body. Fastest method.
+- ``object`` - wrap ``tll_msg_t`` structure in Lua object, described in `Message API`_ section.
 
 Encode and reflection parameters, described in ``Reflection`` and ``Encode`` sections in details.
 
@@ -67,21 +67,21 @@ conversion, where Decimal128 or Fixed fields can not be passed using binary floa
 This parameter changes default values for ``enum-mode``, ``bits-mode``, ``fixed-mode`` and
 ``decimal128-mode``:
 
-  - ``filter``: easy comparison but may be rounding errors,
-    ``fixed-mode=float``, ``decimal128-mode=float``, ``bits-mode=object``, ``enum-mode=string``,
-    ``time-mode=object``;
+- ``filter``: easy comparison but may be rounding errors,
+  ``fixed-mode=float``, ``decimal128-mode=float``, ``bits-mode=object``, ``enum-mode=string``,
+  ``time-mode=object``;
 
-  - ``convert``: comparison of Decimal128 and Fixed fields is done via attributes, but conversion is
-    done without rounding errors between different field types (for example ``fixed3`` is converted
-    to ``fixed6`` correctly),
-    ``fixed-mode=object``, ``decimal128-mode=object``, ``bits-mode=object``, ``enum-mode=string``,
-    ``time-mode=object``, ``child-mode=relaxed``;
+- ``convert``: comparison of Decimal128 and Fixed fields is done via attributes, but conversion is
+  done without rounding errors between different field types (for example ``fixed3`` is converted
+  to ``fixed6`` correctly),
+  ``fixed-mode=object``, ``decimal128-mode=object``, ``bits-mode=object``, ``enum-mode=string``,
+  ``time-mode=object``, ``child-mode=relaxed``;
 
-  - ``convert-fast``: fast conversion, can only be used to modify messages when scheme is not
-    changed, otherwise it can lead to incorrect results (for example ``fixed3`` to ``fixed6``
-    conversion will be incorrect),
-    ``fixed-mode=int``, ``decimal128-mode=object``, ``bits-mode=int``, ``enum-mode=int``,
-    ``time-mode=int``, ``child-mode=relaxed``;
+- ``convert-fast``: fast conversion, can only be used to modify messages when scheme is not
+  changed, otherwise it can lead to incorrect results (for example ``fixed3`` to ``fixed6``
+  conversion will be incorrect),
+  ``fixed-mode=int``, ``decimal128-mode=object``, ``bits-mode=int``, ``enum-mode=int``,
+  ``time-mode=int``, ``child-mode=relaxed``;
 
 ``enum-mode={string|int|object}``, default ``string`` - represent enum fields as string, raw integer
 value or Lua object with ``string`` and ``int`` fields.
@@ -97,12 +97,12 @@ integer mantissa.
 
 ``time-mode={int|float|object|string}``, default ``object`` - representation of time point fields:
 
- * ``int``: raw numeric value without any conversion, integer or double depending on field type.
-   Fast but does not support conversion between different time resolutions.
- * ``float``: floating point timestamp in seconds, conversion loses precision on integer values.
- * ``object``: time object with stored resolution and comparison methods, see description below.
- * ``string``: string representation in format ``%Y-%m-%dT%H:%M:%S`` with optional subsecond part up
-   to 9 digits.
+* ``int``: raw numeric value without any conversion, integer or double depending on field type.
+  Fast but does not support conversion between different time resolutions.
+* ``float``: floating point timestamp in seconds, conversion loses precision on integer values.
+* ``object``: time object with stored resolution and comparison methods, see description below.
+* ``string``: string representation in format ``%Y-%m-%dT%H:%M:%S`` with optional subsecond part up
+  to 9 digits.
 
 ``overflow-mode={error|trim}``, default ``error`` - overflow policy, fail or trim values when
 encoding.
@@ -165,34 +165,34 @@ Some functions and variables are pushed into global namespace:
 starting from ``body`` are optional and can be omitted. Child channel scheme is used to pack message
 from reflection or table.
 
-  - ``seq`` - message sequence number, do not fill if it is not integer
-  - ``name`` - name or message id of the message. If there is no scheme - only message id is
-    supported. If message with this name is not found function fails.
-  - ``body`` - message body: string, reflection or table.
+- ``seq`` - message sequence number, do not fill if it is not integer
+- ``name`` - name or message id of the message. If there is no scheme - only message id is
+  supported. If message with this name is not found function fails.
+- ``body`` - message body: string, reflection or table.
 
-    * string is placed into message data as is, without any checks or conversions. Only available
-      mode without scheme.
-    * reflection - if message is the same and no scheme conversion is needed - use it as is without
-      parsing, otherwise treat it as table.
-    * table - iterate over the table and take fields needed for the message. Extra fields in the
-      table are ignored. Encoding rules are described in ``Encoding`` section.
+  * string is placed into message data as is, without any checks or conversions. Only available
+    mode without scheme.
+  * reflection - if message is the same and no scheme conversion is needed - use it as is without
+    parsing, otherwise treat it as table.
+  * table - iterate over the table and take fields needed for the message. Extra fields in the
+    table are ignored. Encoding rules are described in ``Encoding`` section.
 
 ``tll_child_post(table)`` second variant of the function, executed if first parameter is of table
 type. Following fields are taken from the table:
 
-  - ``type={Data|Control}``, default ``Data`` - message type, also defines scheme that is used for
-    encoding
+- ``type={Data|Control}``, default ``Data`` - message type, also defines scheme that is used for
+  encoding
 
-  - ``seq=<int>``, default ``0`` - message sequence number.
+- ``seq=<int>``, default ``0`` - message sequence number.
 
-  - ``name=<string>`` - message name, either name or message id is needed for data encoding.
+- ``name=<string>`` - message name, either name or message id is needed for data encoding.
 
-  - ``msgid=<int>`` - message id, ``name`` and ``msgid`` are mutually exclusive, only one should be
-    used.
+- ``msgid=<int>`` - message id, ``name`` and ``msgid`` are mutually exclusive, only one should be
+  used.
 
-  - ``addr=<int>`` - message address.
+- ``addr=<int>`` - message address.
 
-  - ``data=<object>`` - message body, see description of ``body`` argument in previous function.
+- ``data=<object>`` - message body, see description of ``body`` argument in previous function.
 
 All fields are optional, however it is not possible to use ``data`` with table and without ``name``
 or ``msgid`` fields. This function call is slower then previous one but gives more options.
@@ -260,83 +260,83 @@ Object also exposes ``__len`` metamethod which returns size of underlaying buffe
 
 Field types are handled as following:
 
- - integer types that are not handled according to their sub type are pushed as integers
+- integer types that are not handled according to their sub type are pushed as integers
 
- - double values are pushed as numbers
+- double values are pushed as numbers
 
- - bytes are pushed as strings but its size depends on sub type: for string it is ``strnlen(value,
-   field->size)`` and ``field->size`` otherwise
+- bytes are pushed as strings but its size depends on sub type: for string it is ``strnlen(value,
+  field->size)`` and ``field->size`` otherwise
 
- - offset string are pushed as Lua string honoring its length
+- offset string are pushed as Lua string honoring its length
 
- - ``Decimal128`` is representation depends on ``decimal128-mode`` parameter:
+- ``Decimal128`` is representation depends on ``decimal128-mode`` parameter:
 
-   * ``float`` - simple floating point value that can be not exact but is more simple to use in
-     scripts, should not be used when data is converted
+  * ``float`` - simple floating point value that can be not exact but is more simple to use in
+    scripts, should not be used when data is converted
 
-   * ``object`` - reflection with ``float`` key returning it floating point value and ``string``
-     with its string representation. Also ``tostring(value)`` function is working too but is slower
-     then ``value.string``.
+  * ``object`` - reflection with ``float`` key returning it floating point value and ``string``
+    with its string representation. Also ``tostring(value)`` function is working too but is slower
+    then ``value.string``.
 
- - arrays and offset pointers are represented as ``Array`` reflection that emulates Lua list. It
-   provides index access (starting from 1), length function and both ``pairs`` and ``ipairs``
-   iteration methods.
+- arrays and offset pointers are represented as ``Array`` reflection that emulates Lua list. It
+  provides index access (starting from 1), length function and both ``pairs`` and ``ipairs``
+  iteration methods.
 
- - submessages are pushed as ``Message`` reflection
+- submessages are pushed as ``Message`` reflection
 
- - unions are pushed as ``Union`` reflection with following access rules: special ``_tll_type`` key
-   returns name of active union field, if requested key is equals to the name of current
-   field - return it value or ``nil`` otherwise.
+- unions are pushed as ``Union`` reflection with following access rules: special ``_tll_type`` key
+  returns name of active union field, if requested key is equals to the name of current
+  field - return it value or ``nil`` otherwise.
 
 Supported field sub types:
 
- - representation of Enum is configurable:
+- representation of Enum is configurable:
 
-   * ``string`` - pushed as its name, unknown values are not allowed
+  * ``string`` - pushed as its name, unknown values are not allowed
 
-   * ``int`` - pushed as its integer value
+  * ``int`` - pushed as its integer value
 
-   * ``object`` - pushed as ``Enum`` reflection with ``int`` and ``string`` fields (as above) and
-     ``eq`` field that can be used to compare it to either string, int or another enum value.
+  * ``object`` - pushed as ``Enum`` reflection with ``int`` and ``string`` fields (as above) and
+    ``eq`` field that can be used to compare it to either string, int or another enum value.
 
- - Bits are also configurable:
+- Bits are also configurable:
 
-   * ``object`` (default) - pushed as ``Bits`` reflection with key for every bit field with its
-     value, boolean for 1 bit keys and integer for wider variants.
+  * ``object`` (default) - pushed as ``Bits`` reflection with key for every bit field with its
+    value, boolean for 1 bit keys and integer for wider variants.
 
-   * ``int`` - pushed as raw integer value
+  * ``int`` - pushed as raw integer value
 
- - Fixed decimal fields modes:
+- Fixed decimal fields modes:
 
-   * ``float``: converted into floating point value, suited for most cases but can lead to rounding
-     errors.
+  * ``float``: converted into floating point value, suited for most cases but can lead to rounding
+    errors.
 
-   * ``int``: pushed as integer mantissa value without any math operations, for example for
-     ``fixed3`` and value 123.456 it will be 123456.
+  * ``int``: pushed as integer mantissa value without any math operations, for example for
+    ``fixed3`` and value 123.456 it will be 123456.
 
- - Time point fields:
+- Time point fields:
 
-   * ``int``: pushed as raw value, integer or double, fast but can not convert between time
-     resolutions.
+  * ``int``: pushed as raw value, integer or double, fast but can not convert between time
+    resolutions.
 
-   * ``float``: floating point timestamp in seconds, can be used with standard Lua time functions
-     but loses precision for high resolution fields.
+  * ``float``: floating point timestamp in seconds, can be used with standard Lua time functions
+    but loses precision for high resolution fields.
 
-   * ``object``: object containing integer or double value and time resolution with following
-     properties:
+  * ``object``: object containing integer or double value and time resolution with following
+    properties:
 
-     - ``tostring(obj)`` method or ``obj.string`` property returns string representation in format
-       ``%Y-%m-%dT%H:%M:%S`` with optional subsecond part up to 9 digits. If time resolution is
-       ``day``, then only date part is returned.
+    - ``tostring(obj)`` method or ``obj.string`` property returns string representation in format
+      ``%Y-%m-%dT%H:%M:%S`` with optional subsecond part up to 9 digits. If time resolution is
+      ``day``, then only date part is returned.
 
-     - ``seconds`` property contains floating point timestamp in seconds.
+    - ``seconds`` property contains floating point timestamp in seconds.
 
-     - ``date`` property contains date part of in integer form ``10000 * year + 100 * month + day``.
+    - ``date`` property contains date part of in integer form ``10000 * year + 100 * month + day``.
 
-     - objects support comparison, but Lua limitations allow only checks between same types. It is
-       not possible to compare object to numeric timestamp.
+    - objects support comparison, but Lua limitations allow only checks between same types. It is
+      not possible to compare object to numeric timestamp.
 
-   * ``string``: string representation in same format as ``obj.string()`` described above.
+  * ``string``: string representation in same format as ``obj.string()`` described above.
 
 Encoding
 ~~~~~~~~
@@ -345,44 +345,44 @@ Messages are encoded from tables in the following way: for each field value is t
 using field name. If key is missing (or value is ``nil`` which is same in Lua) then field is
 skipped. Then value is converted depending on the field type:
 
- - integer fields (for subtypes that are not supported) expects number types. Overflow or underflow,
-   for example 1000 is invalid for ``int8`` and -1 for ``uint16``, is either an error or in ``trim``
-   mode closest representable value is choosen for field type.
+- integer fields (for subtypes that are not supported) expects number types. Overflow or underflow,
+  for example 1000 is invalid for ``int8`` and -1 for ``uint16``, is either an error or in ``trim``
+  mode closest representable value is choosen for field type.
 
- - Double fields expects number type, converted from Lua number to double (which is same nowdays).
+- Double fields expects number type, converted from Lua number to double (which is same nowdays).
 
- - Decimal128 fields expects number, string or Decimal128 reflection.
+- Decimal128 fields expects number, string or Decimal128 reflection.
 
- - Bytes expects string, checked if string lenght is too large. In ``trim`` overflow mode long
-   strings are truncated to fit into the field.
+- Bytes expects string, checked if string lenght is too large. In ``trim`` overflow mode long
+  strings are truncated to fit into the field.
 
- - string (offset pointer) expects string, copied as is.
+- string (offset pointer) expects string, copied as is.
 
- - Array expects table with non-negative length, checks for overflow.
+- Array expects table with non-negative length, checks for overflow.
 
- - Pointer behaves like Array but without size check
+- Pointer behaves like Array but without size check
 
- - Message expect table and encodes submessage.
+- Message expect table and encodes submessage.
 
 Subtype rules:
 
- - Enums can be encoded either from string, integer value or ``Enum`` reflection.
+- Enums can be encoded either from string, integer value or ``Enum`` reflection.
 
- - Bits can be encoded from raw integer value or table that behaves like ``Bits`` reflection
-   described in ``Reflection`` section: table filled with bit names, missing fields are filled with
-   0
+- Bits can be encoded from raw integer value or table that behaves like ``Bits`` reflection
+  described in ``Reflection`` section: table filled with bit names, missing fields are filled with
+  0
 
- - Fixed decimal fields are encoded from string or number values. String is parsed as decimal value
-   without temporary binary floating point form. Number values are treated differently depending on
-   configuration:
+- Fixed decimal fields are encoded from string or number values. String is parsed as decimal value
+  without temporary binary floating point form. Number values are treated differently depending on
+  configuration:
 
-   * ``float`` mode - convert binary floating point value into decimal fixed point by multiplying it
-     with 10^precision
+  * ``float`` mode - convert binary floating point value into decimal fixed point by multiplying it
+    with 10^precision
 
-   * ``int`` mode - treat value as a mantissa, do not perform multiplication
+  * ``int`` mode - treat value as a mantissa, do not perform multiplication
 
-   * ``object`` mode - wrap value into Lua object with ``float`` field, should be used when
-     exact conversion without temporary float form is needed.
+  * ``object`` mode - wrap value into Lua object with ``float`` field, should be used when
+    exact conversion without temporary float form is needed.
 
 Channel API
 ~~~~~~~~~~~
@@ -433,13 +433,13 @@ otherwise raises error on access
 Examples
 --------
 
-Count Heartbeat messsages in the file, print result and generate control message with counter:
-
-::
+Count Heartbeat messsages in the file, print result and generate control message with counter::
 
   lua+file://file.dat;code=file://count.lua;scheme-control=yaml://control.yaml
 
-Control scheme::
+Control scheme:
+
+.. code-block:: yaml
 
   - name: Count
     id: 100
@@ -486,7 +486,9 @@ Both init and open parameters can be used to pass variables into Lua script from
 from user program that creates channel. These params are stored inside channel config under ``init``
 and ``open`` keys respectively and can be accessed with ``tll_self.config["key..."]``. Additionaly
 ``lua`` subtree of open config is passed into ``tll_on_open`` hook. Following Python code
-demonstrates all available ways::
+demonstrates all available ways:
+
+.. code-block:: python
 
   c = Channel('lua+null://;code=file://script.lua;a=b;c.d=e')
   c.open('lua.f=g')
@@ -556,14 +558,14 @@ Passing parameters
 
 There are 3 ways to pass external parameters to lua script:
 
- * init parameters that can be accessed anywhere via ``tll_self.config['init.PARAM']``, for example
-   ``lua+null://;a=b;c.d=e`` can be retrieved as ``tll_self.config['init.a']`` and
-   ``tll_self.config['init.c.d']``
- * open parameters are stored in same config as ``open.PARAM``, for example ``channel.open(a='b')``
-   will be accessable as ``tll_self.config['open.a']``
- * open parameter prefixed with ``lua.`` are passed to ``tll_on_open(cfg)`` function as ``cfg``
-   table with ``lua.`` part stripped, for example ``channel.open(**{'a': 'b', 'lua.c': 'd'})``
-   provides ``cfg`` equals to ``{c = 'd'}``.
+* init parameters that can be accessed anywhere via ``tll_self.config['init.PARAM']``, for example
+  ``lua+null://;a=b;c.d=e`` can be retrieved as ``tll_self.config['init.a']`` and
+  ``tll_self.config['init.c.d']``
+* open parameters are stored in same config as ``open.PARAM``, for example ``channel.open(a='b')``
+  will be accessable as ``tll_self.config['open.a']``
+* open parameter prefixed with ``lua.`` are passed to ``tll_on_open(cfg)`` function as ``cfg``
+  table with ``lua.`` part stripped, for example ``channel.open(**{'a': 'b', 'lua.c': 'd'})``
+  provides ``cfg`` equals to ``{c = 'd'}``.
 
 For example following code when used with ``lua+null://;a=init`` channel which is opened with ``{a:
 open, lua.a: open-prefixed}`` will print ``open-prefix``, ``init`` and ``open``:

@@ -47,20 +47,20 @@ print help in RST format for manpage
 define range of messages that should be printed.
 One of three different forms can be used:
 
- - BEGIN - print only one message at BEGIN
- - BEGIN: - print all messages starting with BEGIN
- - BEGIN:END - print messages between BEGIN and END (including borders)
+- BEGIN - print only one message at BEGIN
+- BEGIN: - print all messages starting with BEGIN
+- BEGIN:END - print messages between BEGIN and END (including borders)
 
 Borders (BEGIN and END) may be in one of the following forms:
 
- - +N - number of messages, for BEGIN - number of messages skipped from the start of the data
-   stream, for END - number of messages printed from the BEGIN. For example ``:+1`` will print
-   one message from the start and ``+1:`` will skip one and print everything else
- - -N - sequence number equals to last seq - N, for example -0 is last message, can be used only
-   for BEGIN. Notice that -10 can print only one message if sequence numbers are not contingous,
-   for example for stream (0, 100, 200, ..., 1000) -10 will be 990 and only 1000 matches range
-   of [990, inf)
- - SEQ - sequence number of the message, integer value without + or - in the front
+- +N - number of messages, for BEGIN - number of messages skipped from the start of the data
+  stream, for END - number of messages printed from the BEGIN. For example ``:+1`` will print
+  one message from the start and ``+1:`` will skip one and print everything else
+- -N - sequence number equals to last seq - N, for example -0 is last message, can be used only
+  for BEGIN. Notice that -10 can print only one message if sequence numbers are not contingous,
+  for example for stream (0, 100, 200, ..., 1000) -10 will be 990 and only 1000 matches range
+  of [990, inf)
+- SEQ - sequence number of the message, integer value without + or - in the front
 
 
 Channel options

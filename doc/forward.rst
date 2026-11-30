@@ -66,7 +66,9 @@ parameters see ``tll_child_post`` in ``lua+`` documentation.
 Examples
 --------
 
-Forward data from input into output with scheme conversion and exit afterwards::
+Forward data from input into output with scheme conversion and exit afterwards:
+
+.. code-block:: yaml
 
   processor.module:
     - module: tll-lua
